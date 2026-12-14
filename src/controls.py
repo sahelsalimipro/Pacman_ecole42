@@ -42,26 +42,13 @@ BACK_KEYS = {pygame.K_ESCAPE}
 # this key removes the last one.
 ERASE_KEYS = {pygame.K_BACKSPACE}
 
-# Cheats: key -> name of the cheat (only active in cheat mode).
-CHEAT_INVINCIBLE = "invincible"
-CHEAT_SKIP_LEVEL = "skip_level"
-CHEAT_FREEZE_GHOSTS = "freeze_ghosts"
-CHEAT_EXTRA_LIFE = "extra_life"
-
-CHEAT_KEYS: dict[int, str] = {
-    pygame.K_F1: CHEAT_INVINCIBLE,
-    pygame.K_F2: CHEAT_SKIP_LEVEL,
-    pygame.K_F3: CHEAT_FREEZE_GHOSTS,
-    pygame.K_F4: CHEAT_EXTRA_LIFE,
-}
+# Cheats
+CHEAT= "skip"
 
 # Text for the instructions screen (M5): (keys, action).
 HELP_LINES: list[tuple[str, str]] = [
     ("Arrows / WASD / ZQSD", "Move"),
     ("Enter", "Confirm"),
     ("Esc / P", "Pause"),
-    ("F1", "Cheat: invincible"),
-    ("F2", "Cheat: skip level"),
-    ("F3", "Cheat: freeze ghosts"),
-    ("F4", "Cheat: extra life"),
+    ("F1", "Skip level")
 ]

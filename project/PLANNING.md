@@ -53,7 +53,7 @@ Difficulty: 🟢 easy · 🟡 medium · 🔴 hard. Estimates are in working hour
 | G3 | Pacgums and other minor elements (bonuses, etc.) | B | 🟡 | 6h | Gb |
 | G4 | Rendering (maze, entities, HUD) | A | 🟡 | 6h | G0 |
 | G5 | Level progression + time limit (next level, keep score/lives, timeout rule, end of game) | A | 🟡 | 2h | G1, G3 |
-| G6 | Cheat mode (invincibility, level skip, ghost freeze, extra lives) | B | 🟡 | 2h | G1, G2 |
+| G6 | Cheat mode (level skip) | B | 🟡 | 2h | G1, G2 |
 
 ### App / Main program (skill: Pygame)
 
