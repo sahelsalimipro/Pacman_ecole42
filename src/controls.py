@@ -5,12 +5,25 @@ whether ``event.key`` is in one of the tables below. To change a
 control, edit only this file.
 """
 import pygame
+from typing import Literal
+
+Direction = Literal["UP", "DOWN", "LEFT", "RIGHT"]
+
+DIRS: tuple[Direction, Direction, Direction, Direction] = ("UP", "DOWN", "LEFT", "RIGHT")
+
 
 # Directions, as (dx, dy) in cells. y grows downwards on screen.
 UP: tuple[int, int] = (0, -1)
 DOWN: tuple[int, int] = (0, 1)
 LEFT: tuple[int, int] = (-1, 0)
 RIGHT: tuple[int, int] = (1, 0)
+
+DIRS_DIFFERENTIAL: dict[Direction, tuple[int, int]] = {
+    "UP": UP,
+    "DOWN": DOWN,
+    "LEFT": LEFT,
+    "RIGHT": RIGHT
+}
 
 # Movement: key -> direction.
 # Arrows, plus WASD (QWERTY) and ZQSD (AZERTY) so both keyboard
