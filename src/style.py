@@ -38,6 +38,32 @@ SOLID_BLOCK_INSET = 3
 # Rounded corners of the solid blocks (0 = square).
 SOLID_BLOCK_BORDER_RADIUS = 4
 
+# --- Player -----------------------------------------------------------------
+# Sizes are fractions of a maze cell, so they follow the maze size.
+# Radius of the player's body.
+PLAYER_RADIUS_RATIO = 0.38
+# The eye shows where the player is heading.
+PLAYER_EYE_RADIUS_RATIO = 0.09
+# How far the eye sits from the center, as a fraction of the radius.
+PLAYER_EYE_OFFSET_RATIO = 0.45
+
+# --- Ghosts -----------------------------------------------------------------
+# Width and height of a ghost's body.
+GHOST_SIZE_RATIO = 0.76
+# Roundness of the top of the body, as a fraction of its width
+# (0.5 = round dome, 0 = square).
+GHOST_TOP_ROUNDNESS = 0.5
+# Roundness of the bottom corners, in the same unit (0 = square).
+GHOST_BOTTOM_ROUNDNESS = 0.1
+# Eyes: radius, horizontal gap between the two, height above center.
+GHOST_EYE_RADIUS_RATIO = 0.1
+GHOST_EYE_GAP_RATIO = 0.2
+GHOST_EYE_HEIGHT_RATIO = 0.08
+# Pupil radius, as a fraction of the eye radius, and how far it moves
+# toward the heading, as a fraction of the eye radius.
+GHOST_PUPIL_RATIO = 0.5
+GHOST_PUPIL_SHIFT = 0.45
+
 # --- Top bar (HUD) --------------------------------------------------------
 HUD_FONT_SIZE = 32
 # Space between the window's left edge and the HUD text.

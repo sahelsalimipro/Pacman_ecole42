@@ -29,6 +29,12 @@ GOLD: Color = (255, 215, 0)
 RED: Color = (200, 0, 0)
 ROYAL_BLUE: Color = (40, 60, 220)
 DEEP_BLUE: Color = (25, 30, 110)
+MINT: Color = (80, 220, 170)
+RASPBERRY: Color = (230, 90, 120)
+VIOLET: Color = (160, 100, 230)
+LIME: Color = (140, 200, 60)
+AMBER: Color = (240, 170, 60)
+PALE_BLUE: Color = (170, 180, 240)
 
 # --- Roles: menus --------------------------------------------------------
 MENU_BG = NAVY
@@ -61,3 +67,12 @@ HUD_TEXT = WHITE             # level name in the top bar
 MAZE_BG = BLACK              # the corridors
 WALL = ROYAL_BLUE
 MAZE_BLOCK = DEEP_BLUE       # the solid '42' cells
+
+# --- Roles: characters -----------------------------------------------------
+PLAYER = MINT
+PLAYER_EYE = BLACK
+# Ghost i gets GHOSTS[i % len(GHOSTS)]: one color per behavior.
+GHOSTS: list[Color] = [RASPBERRY, VIOLET, LIME, AMBER]
+GHOST_EDIBLE = PALE_BLUE
+GHOST_EYE = WHITE
+GHOST_PUPIL = BLACK

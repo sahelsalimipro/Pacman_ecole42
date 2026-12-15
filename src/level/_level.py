@@ -75,3 +75,19 @@ class Level:
         """Every cell an entity can stand on (for pacgums, spawns...)."""
         return [(x, y) for y in range(self.h) for x in range(self.w)
                 if not self.is_solid(x, y)]
+
+    def corners(self) -> list[tuple[int, int]]:
+        """The 4 corner cells: top-left, top-right, bottom-left,
+        bottom-right (ghost homes, super-pacgums)."""
+        return [(0, 0), (self.w - 1, 0),
+                (0, self.h - 1), (self.w - 1, self.h - 1)]
+
+    def nearest_open(self, x: int, y: int) -> tuple[int, int]:
+        """The open cell closest to (x, y). The middle of the maze can
+        fall on a solid '42' cell, depending on its size."""
+        return min(self.open_cells(),
+                   key=lambda c: (c[0] - x) ** 2 + (c[1] - y) ** 2)
+
+    def center(self) -> tuple[int, int]:
+        """The open cell closest to the middle (player start)."""
+        return self.nearest_open(self.w // 2, self.h // 2)

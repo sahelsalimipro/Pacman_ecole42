@@ -25,20 +25,28 @@ DIRS_DIFFERENTIAL: dict[Direction, tuple[int, int]] = {
     "RIGHT": RIGHT
 }
 
+# The way back: a ghost avoids it so it does not wiggle in place.
+OPPOSITE: dict[Direction, Direction] = {
+    "UP": "DOWN",
+    "DOWN": "UP",
+    "LEFT": "RIGHT",
+    "RIGHT": "LEFT",
+}
+
 # Movement: key -> direction.
 # Arrows, plus WASD (QWERTY) and ZQSD (AZERTY) so both keyboard
 # layouts work. None of these letters is used twice.
-MOVE_KEYS: dict[int, tuple[int, int]] = {
-    pygame.K_UP: UP,
-    pygame.K_DOWN: DOWN,
-    pygame.K_LEFT: LEFT,
-    pygame.K_RIGHT: RIGHT,
-    pygame.K_w: UP,
-    pygame.K_z: UP,
-    pygame.K_s: DOWN,
-    pygame.K_a: LEFT,
-    pygame.K_q: LEFT,
-    pygame.K_d: RIGHT,
+MOVE_KEYS: dict[int, Direction] = {
+    pygame.K_UP: "UP",
+    pygame.K_DOWN: "DOWN",
+    pygame.K_LEFT: "LEFT",
+    pygame.K_RIGHT: "RIGHT",
+    pygame.K_w: "UP",
+    pygame.K_z: "UP",
+    pygame.K_s: "DOWN",
+    pygame.K_a: "LEFT",
+    pygame.K_q: "LEFT",
+    pygame.K_d: "RIGHT",
 }
 
 # Menus: move the highlighted option up or down.

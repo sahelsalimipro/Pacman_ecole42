@@ -1,10 +1,15 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING
+import pygame
 from pygame import Event, Surface, Rect, draw, font
 
 from .layer import Layer
 from .. import colors as c
 from .. import style
+from .. import controls
+from ..controls import DIRS_DIFFERENTIAL
+from ..characters import Player, Ghost, GhostState, MovingChar
+from ..characters.behaviors import GHOST_BEHAVIORS, EDIBLE_BEHAVIOR
 from ..level import (Level, Board,
                      WALL_NORTH, WALL_EAST, WALL_SOUTH, WALL_WEST)
 
@@ -15,7 +20,8 @@ if TYPE_CHECKING:
 class Game(Layer):
 
     score: int
-    # ghosts: list[Ghosts]
+    player: Player
+    ghosts: list[Ghost]
     lvl_index: int      # index in app.config.levels, 0 = first level
     level: Level
     board: Board
@@ -33,20 +39,28 @@ class Game(Layer):
 
         # Game rules
         self.score = 0  # tracked across levels
-        self.ghosts = []
         self._start_level(0)
 
     def handle_event(self, e: Event, app: App) -> None:
-        pass
+        if e.type == pygame.KEYDOWN and e.key in controls.MOVE_KEYS:
+            self.player.wanted = controls.MOVE_KEYS[e.key]
 
     def update(self, dt: float, app: App) -> None:
-        pass
+        """``dt``: milliseconds since the last frame."""
+        self.player.update(dt)
+        for ghost in self.ghosts:
+            ghost.update(dt)
+        # later: eat pacgums, ghost/player collisions, time limit
 
     def render(self, screen: Surface) -> None:
         draw.rect(screen, c.GAME_TOPBAR, self.topbar)
         self._render_hud(screen)
         screen.blit(self.maze_img, self.main_area)
-        # later: pacgums, player, ghosts (positions from self.board)
+        # later: pacgums, drawn here, under the characters
+        for i, ghost in enumerate(self.ghosts):
+            if ghost.active:
+                self._draw_ghost(screen, ghost, i)
+        self._draw_player(screen)
 
     # --- Levels ---------------------------------------------------------
 
@@ -56,6 +70,17 @@ class Game(Layer):
         self.level = Level(self.app.config.levels[index])
         self.board = Board(self.main_area, self.level.w, self.level.h)
         self.maze_img = self._draw_maze()
+        self._spawn_characters()
+
+    def _spawn_characters(self) -> None:
+        """Player in the middle, ghost i in corner i with behavior i."""
+        self.player = Player(self, self.level.center())
+        corners = self.level.corners()
+        self.ghosts = [
+            Ghost(self, corners[i % len(corners)], self.level.cfg.ghost_speed,
+                  GHOST_BEHAVIORS[i % len(GHOST_BEHAVIORS)], EDIBLE_BEHAVIOR)
+            for i in range(self.level.cfg.ghosts)
+        ]
 
     def _nxt_level(self) -> None:
         if self.lvl_index + 1 < len(self.app.config.levels):
@@ -78,6 +103,52 @@ class Game(Layer):
         screen.blit(img, img.get_rect(
             midleft=(self.topbar.x + style.HUD_PADDING_X,
                      self.topbar.centery)))
+
+    def _char_center(self, char: MovingChar) -> tuple[int, int]:
+        return self.board.cell_center(*char.draw_pos)
+
+    def _draw_player(self, screen: Surface) -> None:
+        cell = self.board.cell
+        cx, cy = self._char_center(self.player)
+        radius = round(cell * style.PLAYER_RADIUS_RATIO)
+        draw.circle(screen, c.PLAYER, (cx, cy), radius)
+        # The eye looks where the player goes (or wants to go)
+        d = self.player.heading or self.player.wanted or "RIGHT"
+        dx, dy = DIRS_DIFFERENTIAL[d]
+        off = radius * style.PLAYER_EYE_OFFSET_RATIO
+        draw.circle(screen, c.PLAYER_EYE,
+                    (round(cx + dx * off), round(cy + dy * off)),
+                    max(1, round(cell * style.PLAYER_EYE_RADIUS_RATIO)))
+
+    def _draw_ghost(self, screen: Surface, ghost: Ghost, index: int) -> None:
+        cell = self.board.cell
+        size = round(cell * style.GHOST_SIZE_RATIO)
+        body = Rect(0, 0, size, size)
+        body.center = self._char_center(ghost)
+        if ghost.state == GhostState.EDIBLE:
+            color = c.GHOST_EDIBLE
+        else:
+            color = c.GHOSTS[index % len(c.GHOSTS)]
+        top = round(size * style.GHOST_TOP_ROUNDNESS)
+        bottom = round(size * style.GHOST_BOTTOM_ROUNDNESS)
+        draw.rect(screen, color, body,
+                  border_top_left_radius=top, border_top_right_radius=top,
+                  border_bottom_left_radius=bottom,
+                  border_bottom_right_radius=bottom)
+
+        # Two eyes, pupils shifted toward the heading
+        eye_r = max(1, round(cell * style.GHOST_EYE_RADIUS_RATIO))
+        pupil_r = max(1, round(eye_r * style.GHOST_PUPIL_RATIO))
+        gap = cell * style.GHOST_EYE_GAP_RATIO
+        eye_y = body.centery - cell * style.GHOST_EYE_HEIGHT_RATIO
+        dx, dy = DIRS_DIFFERENTIAL[ghost.heading] if ghost.heading else (0, 0)
+        shift = eye_r * style.GHOST_PUPIL_SHIFT
+        for side in (-1, 1):
+            ex = body.centerx + side * gap
+            draw.circle(screen, c.GHOST_EYE, (round(ex), round(eye_y)), eye_r)
+            draw.circle(screen, c.GHOST_PUPIL,
+                        (round(ex + dx * shift), round(eye_y + dy * shift)),
+                        pupil_r)
 
     def _wall_thickness(self) -> int:
         t = round(self.board.cell * style.WALL_THICKNESS_RATIO)
